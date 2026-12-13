@@ -16,13 +16,13 @@
 //   - price -5%..+30% across the window, bought on a dip or consolidation
 //     at 88%..99.5% of the window high, never chasing the exact top
 //   - the newer half of the window still has positive net flow
-// Scout stake 0.45 SOL (halved when equity is soft), at most 3 main coins.
+// Scout stake 0.6 SOL (halved when equity is soft), at most 3 main coins.
 //
 // Pyramid adds, each level once, only while the coin keeps proving itself
 // (positive 30-slot net flow, reserve >= 15 SOL) and equity is healthy:
-//   value >= 1.2x cost -> +0.7 SOL; >= 1.55x -> +1.1; >= 2.2x -> +1.6;
-//   >= 3.2x -> +1.8. Per-coin cost cap 4.6 SOL, book exposure cap
-//   min(5.5 SOL, 50% of equity).
+//   value >= 1.2x cost -> +1.0 SOL; >= 1.55x -> +1.6; >= 2.2x -> +2.4;
+//   >= 3.2x -> +2.6. Per-coin cost cap 6.5 SOL, book exposure cap
+//   min(7.0 SOL, 65% of equity).
 // Adds are capped by the harness order cap (1% of real reserve), so size
 // can only grow as the curve itself grows.
 //
@@ -76,16 +76,22 @@ const MAX_UP = 0.3;
 const NEAR_HIGH = 0.88;
 const MAX_HIGH_RATIO = 0.995;
 
-const SCOUT_SOL = 0.45;
+// Revision 3 after the stress run (10 block surrogates: median -0.05 SOL,
+// 9 of 10 lost money, dev score above all 10): the typical window bleeds
+// a little in fees and the paid places need a runner, so size shifts
+// further into the convex part -- adds only ever fire on coins already up
+// 20%+, so enlarging them raises the upside tail far more than the
+// downside, while the equity brakes still bound total drawdown.
+const SCOUT_SOL = 0.6;
 const MAX_MAIN = 3;
-const MAX_COIN_COST_SOL = 4.6;
-const MAX_EXPOSURE_SOL = 5.5;
-const EXPOSURE_EQUITY_SHARE = 0.5;
+const MAX_COIN_COST_SOL = 6.5;
+const MAX_EXPOSURE_SOL = 7.0;
+const EXPOSURE_EQUITY_SHARE = 0.65;
 const ADD_LEVELS: Array<{ mult: number; sol: number }> = [
-  { mult: 1.2, sol: 0.7 },
-  { mult: 1.55, sol: 1.1 },
-  { mult: 2.2, sol: 1.6 },
-  { mult: 3.2, sol: 1.8 },
+  { mult: 1.2, sol: 1.0 },
+  { mult: 1.55, sol: 1.6 },
+  { mult: 2.2, sol: 2.4 },
+  { mult: 3.2, sol: 2.6 },
 ];
 const ADD_MIN_RESERVE_SOL = 15;
 const ADD_MIN_FLOW_SOL = 0.5;
